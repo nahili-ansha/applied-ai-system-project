@@ -142,7 +142,7 @@ def test_generate_returns_tasks_from_valid_api_response(monkeypatch):
 
     valid_response = json.dumps([
         {
-            "title": "Morning walk",
+            "title": "Morning walk — easy -- pace",
             "duration_minutes": 30,
             "priority": "high",
             "task_type": "walk",
@@ -174,7 +174,7 @@ def test_generate_returns_tasks_from_valid_api_response(monkeypatch):
 
     assert used_ai is True
     assert len(tasks) == 1
-    assert tasks[0].title == "Morning walk"
+    assert tasks[0].title == "Morning walk - easy - pace"  # long dashes become plain hyphens
     assert tasks[0].priority == "high"
 
 

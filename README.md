@@ -32,8 +32,8 @@ Suggestions for Luna, a 12-year-old cat, without an API key:
 |---|---|---|---|
 | Senior diet meal | 8:00 AM | 5 min | High |
 | Medication administration | 8:30 AM | 5 min | High |
-| Litter box cleaning | — | 5 min | Medium |
-| Gentle brushing | — | 10 min | Medium |
+| Litter box cleaning | - | 5 min | Medium |
+| Gentle brushing | - | 10 min | Medium |
 | Comfort and warmth check | 8:00 PM | 5 min | Medium |
 
 With a 45-minute budget, all five tasks fit, leaving 15 minutes free.

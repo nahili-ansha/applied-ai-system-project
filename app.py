@@ -13,7 +13,7 @@ from pawpal_system import Owner, Pet, Scheduler, Task
 
 setup_logging()
 
-st.set_page_config(page_title="PawPal+", page_icon="🐾", layout="centered")
+st.set_page_config(page_title="PawPal+", layout="centered")
 
 st.markdown("""
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -24,8 +24,7 @@ st.markdown("""
 
     /* Typography */
     h1 { color: #C2185B !important; font-weight: 800 !important; }
-    h2 { color: #AD1457 !important; font-weight: 700 !important;
-         border-left: 4px solid #E91E8C; padding-left: 0.5rem; }
+    h2 { color: #AD1457 !important; font-weight: 700 !important; }
     h3 { color: #C2185B !important; font-weight: 700 !important; }
     p, label, .stMarkdown { font-family: 'Nunito', sans-serif !important; }
 
@@ -99,7 +98,6 @@ st.markdown("""
 
 st.markdown("""
 <div style='text-align:center; padding: 1.2rem 0 0.2rem 0;'>
-    <span style='font-size:2.8rem;'>🐾</span>
     <h1 style='color:#C2185B; font-size:2.6rem; font-weight:800; margin:0.1rem 0 0.2rem 0;
                border:none; padding:0;'>PawPal+</h1>
     <p style='color:#E91E8C; font-size:0.95rem; font-weight:600; margin:0; letter-spacing:0.4px;'>
@@ -142,7 +140,7 @@ def _to_12h(time_str: str) -> str:
     try:
         return datetime.strptime(time_str, "%H:%M").strftime("%I:%M %p").lstrip("0")
     except Exception:
-        return time_str or "—"
+        return time_str or "-"
 
 
 # Section 1: Owner setup
@@ -193,7 +191,7 @@ if owner.pets:
         for p in owner.pets
     ])
 
-    with st.expander("✏️ Edit or delete a pet"):
+    with st.expander("Edit or delete a pet"):
         edit_pet_name = st.selectbox("Select pet", [p.name for p in owner.pets], key="edit_pet_select")
         edit_pet = next(p for p in owner.pets if p.name == edit_pet_name)
         with st.form("edit_pet_form"):
@@ -261,7 +259,7 @@ else:
         st.success(f"'{task_title}' has been added to {selected_pet.name}'s schedule.")
 
     # AI Suggestions (RAG)
-    st.subheader("🤖 AI Task Suggestions")
+    st.subheader("AI Task Suggestions")
 
     if st.button(f"Get suggestions for {selected_pet.name}"):
         with st.spinner("Retrieving care guidelines and generating suggestions…"):
@@ -284,7 +282,7 @@ else:
                 recur_label = f" · {task.recurrence}" if task.recurrence else ""
                 time_label  = f" · {_to_12h(task.scheduled_time)}" if task.scheduled_time else ""
                 st.write(
-                    f"**{task.title}** — {task.duration_minutes} min, "
+                    f"**{task.title}** - {task.duration_minutes} min, "
                     f"{task.priority} priority, {task.task_type}{recur_label}{time_label}"
                 )
             with col_btn:
@@ -298,7 +296,7 @@ else:
 
     # Task list with edit / delete
     if selected_pet.tasks:
-        st.write(f"**Tasks for {selected_pet.name} — sorted by time:**")
+        st.write(f"**Tasks for {selected_pet.name} - sorted by time:**")
         sorted_tasks = selected_pet.get_tasks_sorted_by_time()
 
         for i, task in enumerate(sorted_tasks):
@@ -306,11 +304,11 @@ else:
             col_info, col_done, col_edit, col_del = st.columns([5, 1, 1, 1])
 
             with col_info:
-                status = "✅" if task.completed else "🕐"
+                status = "Done" if task.completed else "Pending"
                 due_label = f" · due {task.due_date:%b %d}" if not task.completed and not task.is_due() else ""
                 st.write(
-                    f"{status} **{task.title}** — {_to_12h(task.scheduled_time) if task.scheduled_time else '—'} · "
-                    f"{task.duration_minutes} min · {task.priority} · {task.task_type}{due_label}"
+                    f"**{task.title}** - {_to_12h(task.scheduled_time) if task.scheduled_time else 'No time set'} · "
+                    f"{task.duration_minutes} min · {task.priority} · {task.task_type} · {status}{due_label}"
                 )
             with col_done:
                 if not task.completed and task.is_due():
@@ -386,7 +384,7 @@ if st.session_state.scheduler:
     if conflicts:
         st.warning(
             f"**Scheduling conflict{'s' if len(conflicts) > 1 else ''} detected "
-            f"({len(conflicts)} time slot{'s' if len(conflicts) > 1 else ''})** — "
+            f"({len(conflicts)} time slot{'s' if len(conflicts) > 1 else ''})** - "
             "two or more tasks share the same time slot."
         )
 
@@ -404,7 +402,7 @@ if st.session_state.scheduler:
 
                 if suggested_time:
                     st.info(
-                        f"💡 Suggestion: move **{mover_task.title}** ({mover_pet}) "
+                        f"Suggestion: move **{mover_task.title}** ({mover_pet}) "
                         f"from {_to_12h(slot)} → **{_to_12h(suggested_time)}** "
                         f"(right after **{first_task.title}** finishes)"
                     )
@@ -458,14 +456,14 @@ if st.session_state.scheduler:
         plan_rows = []
         for i, t in enumerate(sorted_plan):
             pet      = task_to_pet.get(id(t))
-            pet_name = pet.name if pet else "—"
+            pet_name = pet.name if pet else "-"
             species  = pet.species.lower() if pet else "other"
             row_species.append(species)
             plan_rows.append({
                 "#":        i + 1,
                 "Task":     t.title,
                 "Pet":      pet_name,
-                "Time":     _to_12h(t.scheduled_time) if t.scheduled_time else "—",
+                "Time":     _to_12h(t.scheduled_time) if t.scheduled_time else "-",
                 "Duration": f"{t.duration_minutes} min",
                 "Priority": t.priority.capitalize(),
                 "Type":     t.task_type,
@@ -495,7 +493,7 @@ if st.session_state.scheduler:
 
     skipped = scheduler._skipped
     if skipped:
-        st.warning(f"**{len(skipped)} task(s) skipped** — not enough time remaining:")
+        st.warning(f"**{len(skipped)} task(s) skipped** - not enough time remaining:")
         for task in skipped:
             st.write(f"- {task.title} ({task.duration_minutes} min, {task.priority} priority)")
 

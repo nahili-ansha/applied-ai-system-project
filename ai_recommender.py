@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from typing import List, Tuple
 
@@ -93,12 +94,17 @@ def _validate_task(td: dict) -> bool:
     return True
 
 
+def _plain_hyphens(text: str) -> str:
+    """Replace long dashes and runs of hyphens with a single "-"."""
+    return re.sub(r"[-‐-―−]+", "-", text)
+
+
 def _parse_tasks(task_dicts: list) -> List[Task]:
     tasks = []
     for td in task_dicts:
         if _validate_task(td):
             tasks.append(Task(
-                title=str(td["title"]).strip(),
+                title=_plain_hyphens(td["title"]).strip(),
                 duration_minutes=int(td["duration_minutes"]),
                 priority=td["priority"],
                 task_type=td["task_type"],
@@ -145,7 +151,7 @@ def generate_task_suggestions(pet: Pet, guidelines: List[dict]) -> Tuple[List[Ta
     # Format retrieved guidelines as readable context for the AI
     context_lines = [
         f"- {g['title']}: {g['duration_minutes']} min, {g['priority']} priority, "
-        f"type={g['task_type']}, recurrence={g.get('recurrence', 'none')} — {g['reason']}"
+        f"type={g['task_type']}, recurrence={g.get('recurrence', 'none')} - {g['reason']}"
         for g in guidelines
     ]
     retrieved_context = "\n".join(context_lines)
@@ -155,7 +161,8 @@ def generate_task_suggestions(pet: Pet, guidelines: List[dict]) -> Tuple[List[Ta
         "You are a veterinary-backed pet care assistant. "
         "You generate personalised, actionable daily care tasks grounded strictly "
         "in the care guidelines provided. "
-        "Always return ONLY a valid JSON array — no markdown, no explanation, just the array.\n\n"
+        "Always return ONLY a valid JSON array - no markdown, no explanation, just the array. "
+        "In text, use only a plain hyphen (-), never long dashes.\n\n"
         f"Retrieved care guidelines:\n{retrieved_context}"
     )
 
