@@ -147,12 +147,15 @@ def _to_12h(time_str: str) -> str:
 st.header("1. Owner Info")
 
 with st.form("owner_form"):
-    owner_name        = st.text_input("Owner name", value="Jordan")
-    available_minutes = st.number_input("Available time today (minutes)", min_value=10, max_value=480, value=90)
+    owner_name        = st.text_input("Owner name", placeholder="e.g. Jordan")
+    available_minutes = st.number_input("Available time today (minutes)", min_value=10, max_value=480,
+                                        value=None, step=5, placeholder="e.g. 90")
     submitted = st.form_submit_button("Save owner")
 
-if submitted:
-    st.session_state.owner                = Owner(name=owner_name, available_minutes=available_minutes)
+if submitted and (not owner_name.strip() or available_minutes is None):
+    st.error("Enter your name and available time.")
+elif submitted:
+    st.session_state.owner                = Owner(name=owner_name.strip(), available_minutes=available_minutes)
     st.session_state.current_pet          = None
     st.session_state.scheduler            = None
     st.session_state.suggestions          = []
@@ -172,13 +175,15 @@ if owner is None:
 st.header("2. Add a Pet")
 
 with st.form("pet_form"):
-    pet_name      = st.text_input("Pet name", value="Mochi")
+    pet_name      = st.text_input("Pet name", placeholder="e.g. Mochi")
     species       = st.selectbox("Species", ["dog", "cat", "other"])
-    age           = st.number_input("Age", min_value=0, max_value=30, value=3)
+    age           = st.number_input("Age", min_value=0, max_value=30, value=None, placeholder="e.g. 3")
     pet_submitted = st.form_submit_button("Add pet")
 
-if pet_submitted:
-    new_pet = Pet(name=pet_name, species=species, age=age)
+if pet_submitted and (not pet_name.strip() or age is None):
+    st.error("Enter your pet's name and age.")
+elif pet_submitted:
+    new_pet = Pet(name=pet_name.strip(), species=species, age=age)
     owner.add_pet(new_pet)
     st.session_state.current_pet = new_pet
     st.success(f"{new_pet.name} has been added as a {new_pet.age}-year-old {new_pet.species}.")
@@ -238,17 +243,20 @@ else:
         st.session_state.retrieved_guidelines = []
 
     with st.form("task_form"):
-        task_title     = st.text_input("Task title", value="Morning walk")
-        duration       = st.number_input("Duration (minutes)", min_value=1, max_value=240, value=20)
+        task_title     = st.text_input("Task title", placeholder="e.g. Morning walk")
+        duration       = st.number_input("Duration (minutes)", min_value=1, max_value=240, value=None,
+                                         placeholder="e.g. 20")
         priority       = st.selectbox("Priority", ["low", "medium", "high"], index=2)
         task_type      = st.selectbox("Task type", ["walk", "feeding", "meds", "grooming", "enrichment", "other"])
-        scheduled_time = st.text_input("Scheduled time (24h format, e.g. 09:00)", value="")
+        scheduled_time = st.text_input("Scheduled time (24h format, optional)", placeholder="e.g. 09:00")
         recurrence     = st.selectbox("Recurrence", ["none", "daily", "weekly"])
         task_submitted = st.form_submit_button("Add task")
 
-    if task_submitted:
+    if task_submitted and (not task_title.strip() or duration is None):
+        st.error("Enter a task title and duration.")
+    elif task_submitted:
         new_task = Task(
-            title=task_title,
+            title=task_title.strip(),
             duration_minutes=int(duration),
             priority=priority,
             task_type=task_type,
