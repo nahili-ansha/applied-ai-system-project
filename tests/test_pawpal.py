@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from pawpal_system import Owner, Pet, Task, Scheduler
 
 
-# --- Task Completion ---
+# Task Completion
 
 def test_mark_complete_changes_status():
     task = Task(title="Morning walk", duration_minutes=30, priority="high", task_type="walk")
@@ -12,7 +12,7 @@ def test_mark_complete_changes_status():
     assert task.completed is True
 
 
-# --- Task Addition ---
+# Task Addition
 
 def test_add_task_increases_pet_task_count():
     pet = Pet(name="Mochi", species="dog", age=3)
@@ -23,7 +23,7 @@ def test_add_task_increases_pet_task_count():
     assert len(pet.tasks) == 2
 
 
-# --- Sorting Correctness ---
+# Sorting Correctness
 
 def test_tasks_sorted_by_time_chronological_order():
     pet = Pet(name="Mochi", species="dog", age=3)
@@ -47,7 +47,7 @@ def test_tasks_with_no_time_sort_last():
     assert sorted_tasks[-1].title == "Afternoon nap"
 
 
-# --- Recurrence Logic ---
+# Recurrence Logic
 
 def test_daily_recurring_task_creates_next_occurrence():
     pet = Pet(name="Luna", species="cat", age=5)
@@ -85,7 +85,66 @@ def test_non_recurring_task_does_not_create_next_occurrence():
     assert pet.tasks[0].completed is True
 
 
-# --- Conflict Detection ---
+def test_daily_task_completed_twice_chains_due_dates():
+    pet = Pet(name="Luna", species="cat", age=5)
+    today = date.today()
+    pet.add_task(Task(title="Breakfast", duration_minutes=10, priority="high",
+                      task_type="feeding", recurrence="daily", due_date=today))
+
+    pet.complete_task("Breakfast")
+    pet.complete_task("Breakfast")
+
+    assert [t.due_date for t in pet.tasks] == [
+        today, today + timedelta(days=1), today + timedelta(days=2)
+    ]
+
+
+def test_complete_targets_exact_task_when_titles_repeat():
+    pet = Pet(name="Luna", species="cat", age=5)
+    morning = Task(title="Meal", duration_minutes=10, priority="high", task_type="feeding", scheduled_time="08:00")
+    evening = Task(title="Meal", duration_minutes=10, priority="high", task_type="feeding", scheduled_time="18:00")
+    pet.add_task(morning)
+    pet.add_task(evening)
+
+    pet.complete(evening)
+
+    assert evening.completed is True
+    assert morning.completed is False
+
+
+# Due Dates
+
+def test_plan_excludes_future_tasks_and_keeps_overdue():
+    owner = Owner(name="Jordan", available_minutes=120)
+    pet = Pet(name="Mochi", species="dog", age=3)
+    owner.add_pet(pet)
+    today = date.today()
+    for title, due in [("Undated", None), ("Overdue", today - timedelta(days=1)),
+                       ("Today", today), ("Tomorrow", today + timedelta(days=1))]:
+        pet.add_task(Task(title=title, duration_minutes=10, priority="high", task_type="other", due_date=due))
+
+    plan = Scheduler(owner).generate_plan()
+
+    assert [t.title for t in plan] == ["Undated", "Overdue", "Today"]
+
+
+def test_next_occurrence_does_not_conflict_with_todays_tasks():
+    owner = Owner(name="Jordan", available_minutes=120)
+    pet = Pet(name="Mochi", species="dog", age=3)
+    owner.add_pet(pet)
+    pet.add_task(Task(title="Walk", duration_minutes=20, priority="high", task_type="walk",
+                      scheduled_time="08:00", recurrence="daily"))
+    pet.add_task(Task(title="Meds", duration_minutes=5, priority="high", task_type="meds",
+                      scheduled_time="08:00"))
+    scheduler = Scheduler(owner)
+    assert len(scheduler.detect_conflicts()) == 1
+
+    pet.complete_task("Walk")
+
+    assert scheduler.detect_conflicts() == []
+
+
+# Conflict Detection
 
 def test_scheduler_detects_same_time_conflict():
     owner = Owner(name="Jordan", available_minutes=120)

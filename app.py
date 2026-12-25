@@ -18,18 +18,18 @@ st.set_page_config(page_title="PawPal+", page_icon="🐾", layout="centered")
 st.markdown("""
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-    /* ── Global ── */
+    /* Global */
     .stApp { background-color: #FFF0F3; font-family: 'Nunito', sans-serif; }
     .main .block-container { padding-top: 1.5rem; }
 
-    /* ── Typography ── */
+    /* Typography */
     h1 { color: #C2185B !important; font-weight: 800 !important; }
     h2 { color: #AD1457 !important; font-weight: 700 !important;
          border-left: 4px solid #E91E8C; padding-left: 0.5rem; }
     h3 { color: #C2185B !important; font-weight: 700 !important; }
     p, label, .stMarkdown { font-family: 'Nunito', sans-serif !important; }
 
-    /* ── Buttons ── */
+    /* Buttons */
     .stButton > button {
         background: linear-gradient(135deg, #E91E8C 0%, #FF6B9D 100%) !important;
         color: white !important; border: none !important;
@@ -48,7 +48,7 @@ st.markdown("""
         box-shadow: 0 3px 10px rgba(233,30,140,0.25) !important;
     }
 
-    /* ── Inputs ── */
+    /* Inputs */
     .stTextInput > div > div > input,
     .stNumberInput > div > div > input {
         border: 1.5px solid #F8BBD0 !important;
@@ -64,7 +64,7 @@ st.markdown("""
         border-radius: 10px !important; background: white !important;
     }
 
-    /* ── Metric cards ── */
+    /* Metric cards */
     [data-testid="stMetric"] {
         background: white; border-radius: 14px;
         padding: 1rem 1.2rem;
@@ -74,23 +74,23 @@ st.markdown("""
     [data-testid="stMetricLabel"] { color: #AD1457 !important; font-weight: 600 !important; }
     [data-testid="stMetricValue"] { color: #C2185B !important; font-weight: 800 !important; }
 
-    /* ── Expander ── */
+    /* Expander */
     .streamlit-expanderHeader {
         background: white !important; border-radius: 10px !important;
         border: 1px solid #F8BBD0 !important;
         color: #AD1457 !important; font-weight: 700 !important;
     }
 
-    /* ── Alerts ── */
+    /* Alerts */
     [data-testid="stAlert"] { border-radius: 12px !important; }
 
-    /* ── Dataframe ── */
+    /* Dataframe */
     [data-testid="stDataFrame"] {
         border-radius: 12px !important; overflow: hidden;
         box-shadow: 0 2px 10px rgba(194,24,91,0.08);
     }
 
-    /* ── Misc ── */
+    /* Misc */
     hr { border-color: #FFCDD2 !important; }
     .stCaption { color: #AD1457 !important; }
     .stSpinner > div { border-top-color: #E91E8C !important; }
@@ -109,7 +109,7 @@ st.markdown("""
 <hr style='border-color:#FFCDD2; margin: 1rem 0 1.5rem 0;'>
 """, unsafe_allow_html=True)
 
-# ── Session state init ─────────────────────────────────────────────────────────
+# Session state init
 if "owner" not in st.session_state:
     st.session_state.owner = None
 if "current_pet" not in st.session_state:
@@ -145,7 +145,7 @@ def _to_12h(time_str: str) -> str:
         return time_str or "—"
 
 
-# ── Section 1: Owner setup ─────────────────────────────────────────────────────
+# Section 1: Owner setup
 st.header("1. Owner Info")
 
 with st.form("owner_form"):
@@ -170,7 +170,7 @@ if owner is None:
     st.info("Fill in owner info above to get started.")
     st.stop()
 
-# ── Section 2: Add a Pet ───────────────────────────────────────────────────────
+# Section 2: Add a Pet
 st.header("2. Add a Pet")
 
 with st.form("pet_form"):
@@ -224,7 +224,7 @@ if owner.pets:
 else:
     st.info("No pets added yet.")
 
-# ── Section 3: Add Tasks to a Pet ─────────────────────────────────────────────
+# Section 3: Add Tasks to a Pet
 st.header("3. Add Tasks")
 
 if not owner.pets:
@@ -260,7 +260,7 @@ else:
         selected_pet.add_task(new_task)
         st.success(f"'{task_title}' has been added to {selected_pet.name}'s schedule.")
 
-    # ── AI Suggestions (RAG) ───────────────────────────────────────────────────
+    # AI Suggestions (RAG)
     st.subheader("🤖 AI Task Suggestions")
 
     if st.button(f"Get suggestions for {selected_pet.name}"):
@@ -296,21 +296,29 @@ else:
         for idx in reversed(to_remove):
             st.session_state.suggestions.pop(idx)
 
-    # ── Task list with edit / delete ───────────────────────────────────────────
+    # Task list with edit / delete
     if selected_pet.tasks:
         st.write(f"**Tasks for {selected_pet.name} — sorted by time:**")
         sorted_tasks = selected_pet.get_tasks_sorted_by_time()
 
         for i, task in enumerate(sorted_tasks):
             task_key = f"{selected_name}::{i}"
-            col_info, col_edit, col_del = st.columns([5, 1, 1])
+            col_info, col_done, col_edit, col_del = st.columns([5, 1, 1, 1])
 
             with col_info:
                 status = "✅" if task.completed else "🕐"
+                due_label = f" · due {task.due_date:%b %d}" if not task.completed and not task.is_due() else ""
                 st.write(
                     f"{status} **{task.title}** — {_to_12h(task.scheduled_time) if task.scheduled_time else '—'} · "
-                    f"{task.duration_minutes} min · {task.priority} · {task.task_type}"
+                    f"{task.duration_minutes} min · {task.priority} · {task.task_type}{due_label}"
                 )
+            with col_done:
+                if not task.completed and task.is_due():
+                    if st.button("Done", key=f"done_btn_{task_key}"):
+                        selected_pet.complete(task)
+                        # Task keys are positional, so a new occurrence can shift them
+                        st.session_state.editing_task_key = None
+                        st.rerun()
             with col_edit:
                 if st.button("Edit", key=f"edit_btn_{task_key}"):
                     st.session_state.editing_task_key = task_key
@@ -362,7 +370,7 @@ else:
     else:
         st.info(f"No tasks for {selected_pet.name} yet.")
 
-# ── Section 4: Generate Schedule ──────────────────────────────────────────────
+# Section 4: Generate Schedule
 st.header("4. Today's Schedule")
 
 if st.button("Generate schedule"):
@@ -461,6 +469,7 @@ if st.session_state.scheduler:
                 "Duration": f"{t.duration_minutes} min",
                 "Priority": t.priority.capitalize(),
                 "Type":     t.task_type,
+                "Status":   "Done" if t.completed else "Pending",
             })
 
         df = pd.DataFrame(plan_rows)
@@ -479,8 +488,10 @@ if st.session_state.scheduler:
         st.write("**Scheduled tasks:**")
         st.markdown(legend, unsafe_allow_html=True)
         st.dataframe(styled, use_container_width=True, hide_index=True)
-    else:
+    elif scheduler._skipped:
         st.info("No tasks fit within the available time budget.")
+    else:
+        st.info("Nothing left to do today.")
 
     skipped = scheduler._skipped
     if skipped:

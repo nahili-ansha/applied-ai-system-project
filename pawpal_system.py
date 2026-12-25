@@ -23,6 +23,10 @@ class Task:
         """Mark this task as completed."""
         self.completed = True
 
+    def is_due(self) -> bool:
+        """Return True if this task belongs in today's plan (no due date, due today, or overdue)."""
+        return self.due_date is None or self.due_date <= date.today()
+
     def next_occurrence(self) -> "Task":
         """Return a fresh copy of this task due on the next occurrence date."""
         intervals = {"daily": 1, "weekly": 7}
@@ -64,11 +68,17 @@ class Pet:
         """Mark a task complete by title. If it recurs, append the next occurrence."""
         for task in self.tasks:
             if task.title == title and not task.completed:
-                task.mark_complete()
-                if task.recurrence in ("daily", "weekly"):
-                    self.tasks.append(task.next_occurrence())
+                self.complete(task)
                 return
         raise ValueError(f"No pending task named '{title}' found for {self.name}.")
+
+    def complete(self, task: Task) -> None:
+        """Mark this exact task complete. If it recurs, append the next occurrence."""
+        if task.completed:
+            return
+        task.mark_complete()
+        if task.recurrence in ("daily", "weekly"):
+            self.tasks.append(task.next_occurrence())
 
     def remove_task(self, title: str) -> None:
         """Remove a task by title."""
@@ -127,6 +137,10 @@ class Owner:
         """Return all incomplete tasks across all pets."""
         return [t for t in self.get_all_tasks() if not t.completed]
 
+    def get_due_tasks(self) -> List[Task]:
+        """Return incomplete tasks due today or earlier across all pets."""
+        return [t for t in self.get_all_pending_tasks() if t.is_due()]
+
     def get_tasks_for_pet(self, pet_name: str) -> List[Task]:
         """Return all tasks for the pet with the given name, or [] if not found."""
         for pet in self.pets:
@@ -147,13 +161,13 @@ class Scheduler:
         self._skipped: List[Task] = []
 
     def generate_plan(self) -> List[Task]:
-        """Sort pending tasks by priority and greedily fit them into the owner's time budget."""
+        """Sort tasks due today by priority and greedily fit them into the owner's time budget."""
         self._plan = []
         self._skipped = []
         self._remaining_minutes = self.owner.available_minutes
 
-        pending = self.owner.get_all_pending_tasks()
-        sorted_tasks = sorted(pending, key=lambda t: t.priority_value(), reverse=True)
+        due = self.owner.get_due_tasks()
+        sorted_tasks = sorted(due, key=lambda t: t.priority_value(), reverse=True)
 
         time_used = 0
         for task in sorted_tasks:
@@ -206,13 +220,13 @@ class Scheduler:
         """Return a list of time-slot conflicts across all pets.
 
         Each entry is (time_slot, [(pet_name, task), ...]) for slots where
-        more than one task is scheduled at the same time.
+        more than one task due today is scheduled at the same time.
         """
         # Build a dict: scheduled_time -> list of (pet_name, task) pairs
         time_map: Dict[str, List[Tuple[str, Task]]] = {}
         for pet in self.owner.pets:
             for task in pet.tasks:
-                if not task.scheduled_time or task.completed:
+                if not task.scheduled_time or task.completed or not task.is_due():
                     continue
                 if task.scheduled_time not in time_map:
                     time_map[task.scheduled_time] = []

@@ -19,7 +19,7 @@ with open(_KB_PATH, encoding="utf-8") as _f:
     _KNOWLEDGE_BASE: dict = json.load(_f)
 
 
-# ── Age classification ─────────────────────────────────────────────────────────
+# Age classification
 
 def _classify_age(species: str, age: int) -> str:
     if species == "dog":
@@ -39,7 +39,7 @@ def _classify_age(species: str, age: int) -> str:
     return "adult"
 
 
-# ── Retrieval ──────────────────────────────────────────────────────────────────
+# Retrieval
 
 def retrieve_care_guidelines(pet: Pet) -> List[dict]:
     species = pet.species.lower()
@@ -55,7 +55,7 @@ def retrieve_care_guidelines(pet: Pet) -> List[dict]:
         return fallback
 
 
-# ── Guardrails ─────────────────────────────────────────────────────────────────
+# Guardrails
 
 _VALID_PRIORITIES = {"low", "medium", "high"}
 _VALID_TYPES = {"walk", "feeding", "meds", "grooming", "enrichment", "other"}
@@ -126,7 +126,7 @@ def _kb_fallback(guidelines: List[dict]) -> List[Task]:
     return tasks
 
 
-# ── AI generation (RAG) ────────────────────────────────────────────────────────
+# AI generation (RAG)
 
 def generate_task_suggestions(pet: Pet, guidelines: List[dict]) -> Tuple[List[Task], bool]:
     """Return (tasks, used_ai). used_ai=False means KB fallback was used instead of Claude."""
@@ -150,7 +150,7 @@ def generate_task_suggestions(pet: Pet, guidelines: List[dict]) -> Tuple[List[Ta
     ]
     retrieved_context = "\n".join(context_lines)
 
-    # System prompt cached — same content for every call in the session
+    # Guidelines go in the system prompt — same content for every pet at a given life stage
     system_text = (
         "You are a veterinary-backed pet care assistant. "
         "You generate personalised, actionable daily care tasks grounded strictly "
@@ -183,7 +183,7 @@ def generate_task_suggestions(pet: Pet, guidelines: List[dict]) -> Tuple[List[Ta
             system=[{
                 "type": "text",
                 "text": system_text,
-                "cache_control": {"type": "ephemeral"},  # prompt caching — reused across pets
+                "cache_control": {"type": "ephemeral"},  # no effect until the prompt reaches the model's minimum (4,096 tokens)
             }],
             messages=[{"role": "user", "content": user_text}],
         )

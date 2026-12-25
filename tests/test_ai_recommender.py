@@ -13,7 +13,7 @@ from ai_recommender import (
 )
 
 
-# ── Age classification ─────────────────────────────────────────────────────────
+# Age classification
 
 def test_classify_age_dog_puppy():
     assert _classify_age("dog", 0) == "puppy"
@@ -40,7 +40,7 @@ def test_classify_age_unknown_species():
     assert _classify_age("rabbit", 3) == "adult"
 
 
-# ── Knowledge base retrieval ───────────────────────────────────────────────────
+# Knowledge base retrieval
 
 def test_retrieve_returns_tasks_for_dog():
     pet = Pet(name="Rex", species="dog", age=3)
@@ -62,7 +62,7 @@ def test_retrieve_falls_back_for_unknown_species():
     assert isinstance(guidelines, list)
 
 
-# ── Guardrails ─────────────────────────────────────────────────────────────────
+# Guardrails
 
 def test_validate_task_valid():
     td = {
@@ -96,7 +96,7 @@ def test_validate_task_unknown_type_coerced():
     assert td["task_type"] == "other"
 
 
-# ── KB fallback ────────────────────────────────────────────────────────────────
+# KB fallback
 
 def test_kb_fallback_returns_task_objects():
     guidelines = [
@@ -125,7 +125,7 @@ def test_kb_fallback_skips_malformed_entry():
     assert len(tasks) == 1
 
 
-# ── AI generation ──────────────────────────────────────────────────────────────
+# AI generation
 
 def test_generate_uses_fallback_when_no_api_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
