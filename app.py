@@ -283,7 +283,6 @@ else:
         source     = "Claude AI (RAG)" if st.session_state.suggestions_used_ai else "Built-in care guidelines"
         st.caption(f"Life stage detected: **{life_stage}** · Source: **{source}**")
 
-        to_remove = []
         for i, task in enumerate(st.session_state.suggestions):
             col_info, col_btn = st.columns([5, 1])
             with col_info:
@@ -296,11 +295,9 @@ else:
             with col_btn:
                 if st.button("Add", key=f"add_suggestion_{i}"):
                     selected_pet.add_task(task)
-                    to_remove.append(i)
-                    st.success(f"'{task.title}' added to {selected_pet.name}'s schedule.")
-
-        for idx in reversed(to_remove):
-            st.session_state.suggestions.pop(idx)
+                    # Rerun so the remaining buttons line up with the updated list
+                    st.session_state.suggestions.pop(i)
+                    st.rerun()
 
     # Task list with edit / delete
     if selected_pet.tasks:
