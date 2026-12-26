@@ -2,7 +2,7 @@
 
 PawPal+ is a Streamlit app that helps busy pet owners plan daily care. It suggests tasks based on each pet's species and age, then builds a schedule that fits the time you have.
 
-![PawPal+ app demo](pawpal+final.gif)
+![PawPal+ app demo](pawpal_gif)
 
 ## Features
 
