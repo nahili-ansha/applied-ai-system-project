@@ -6,7 +6,7 @@ PawPal+ is a Streamlit app that helps busy pet owners plan daily care. It sugges
 
 ## Features
 
-- **AI task suggestions:** Claude recommends 3–5 tasks based on built-in care guidelines.
+- **AI task suggestions:** Claude recommends 3-5 tasks based on built-in care guidelines.
 - **Priority scheduling:** high-priority tasks go first, and anything that doesn't fit your time budget is listed as skipped.
 - **Conflict warnings:** the app flags tasks that start at the same time and suggests a new slot.
 - **Recurring tasks:** completing a daily or weekly task creates the next one.
@@ -67,6 +67,5 @@ All 32 tests pass. They cover scheduling, recurrence, conflicts, response valida
 - Suggestions are general guidance, not veterinary advice.
 - Only dogs and cats have specific guidelines; other animals get a generic set.
 - Conflict warnings catch identical start times, not overlapping durations.
-- Data is lost when the browser session ends.
 
 See [reflection.md](reflection.md) for the design process, AI collaboration and responsible AI notes.
